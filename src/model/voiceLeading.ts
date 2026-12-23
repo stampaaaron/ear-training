@@ -6,7 +6,7 @@ import {
 import { intervalDistanceMap } from './interval';
 
 export const BASS_LOWEST = 40; // E2
-export const UPPER_RANGE: [number, number] = [52, 76]; // E3 - E5
+export const UPPER_RANGE: [number, number] = [55, 76]; // G3 - E5
 
 export type CadenceVoicing = {
   bass: number;

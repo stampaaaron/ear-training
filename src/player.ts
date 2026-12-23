@@ -29,6 +29,7 @@ export const usePlayer = ({
   startNoteRange,
   playBackModes,
   cadenceTempo = defaultSettings.cadenceTempo,
+  cadenceBassVolume = defaultSettings.cadenceBassVolume,
 }: Settings) => {
   const { getPiano, resetAudioIfNeeded } = useAudio();
 
@@ -126,12 +127,14 @@ export const usePlayer = ({
     let offset = 0;
 
     cadence.forEach(({ bass, upper }) => {
-      const notes = [bass, ...upper].map((note) =>
+      const bassNote = Tone.Frequency(bass, 'midi').toNote();
+      const upperNotes = upper.map((note) =>
         Tone.Frequency(note, 'midi').toNote()
       );
 
       Tone.getTransport().schedule((time) => {
-        getPiano()?.triggerAttack(notes, time, 0.8);
+        getPiano()?.triggerAttack(bassNote, time, cadenceBassVolume);
+        getPiano()?.triggerAttack(upperNotes, time, 0.8);
       }, offset);
       offset += barDuration;
       Tone.getTransport().schedule((time) => {

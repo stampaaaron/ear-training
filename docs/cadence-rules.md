@@ -136,8 +136,10 @@ zurück und wählt neu.
 - **Stimmführung:** Von den Lagen eines Akkords wird die gewählt, bei der sich
   die drei Oberstimmen gegenüber dem vorherigen Akkord insgesamt am wenigsten
   bewegen.
-- Die Oberstimmen bleiben in einem festen Tonbereich, damit sie nicht
-  wegwandern.
+- Die Oberstimmen bleiben in einem festen Tonbereich (G3 bis E5), damit sie
+  nicht wegwandern.
+- **Lautstärke:** Die Oberstimmen sind gleich laut (0,8). Die Basslautstärke
+  ist pro Set einstellbar (Standard 60 %).
 
 ## Später
 

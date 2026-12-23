@@ -12,6 +12,7 @@ export const defaultSettings = {
   autoPlayNext: true,
   cadenceBars: 8,
   cadenceTempo: 100, // BPM, one chord per bar of 4 beats
+  cadenceBassVolume: 0.6,
   alternativeVoicings: false,
   voicings: alternativeVoicings,
 };

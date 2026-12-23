@@ -45,6 +45,26 @@ function CadenceSettingsForm<F extends { settings?: SettingsForm }>({
         />
       </Stack>
       <Stack gap="xs" mb="md">
+        <Text>
+          Bass volume:{' '}
+          {Math.round(
+            (form.getValues().settings?.cadenceBassVolume ?? 0) * 100
+          )}
+          %
+        </Text>
+        <Slider
+          {...form.getInputProps('settings.cadenceBassVolume')}
+          label={(value) => `${Math.round(value * 100)}%`}
+          min={0.1}
+          max={1}
+          step={0.05}
+          marks={[0.25, 0.5, 0.75, 1].map((value) => ({
+            label: `${value * 100}%`,
+            value,
+          }))}
+        />
+      </Stack>
+      <Stack gap="xs" mb="md">
         <Text>Tempo: {form.getValues().settings?.cadenceTempo} BPM</Text>
         <Slider
           {...form.getInputProps('settings.cadenceTempo')}

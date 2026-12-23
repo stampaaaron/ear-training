@@ -69,7 +69,8 @@ export function Set() {
   const form = useForm<QuizSet<QuizOption>>({
     initialValues: set && {
       ...set,
-      settings: set?.settings ?? defaultSettings,
+      // Saved settings may predate newer fields.
+      settings: { ...defaultSettings, ...set?.settings },
     },
     validate: {
       label: isNotEmpty('Title must be set.'),
