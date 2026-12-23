@@ -90,7 +90,11 @@ export function AudioProvider({ children }: PropsWithChildren) {
     if (!needsReset.current) return;
     needsReset.current = false;
 
+    // Closing the old context changes its state too, which must not be taken
+    // for another interruption — or every later playback would rebuild again.
+    detachStateListener.current();
     pianoRef.current?.dispose();
+    pianoRef.current = null;
     Tone.getContext().dispose();
     Tone.setContext(new Tone.Context());
     // Resume immediately, before any awaited work below — iOS only grants
@@ -99,14 +103,19 @@ export function AudioProvider({ children }: PropsWithChildren) {
     // lose it and leave the context silently stuck suspended.
     await Tone.start();
 
-    setLoaded(false);
+    // The samples usually come from the cache right away; only announce the
+    // reload if it takes long enough to notice, so that the page doesn't jump.
+    const announce = setTimeout(() => setLoaded(false), 500);
     setLoadError(null);
     try {
       pianoRef.current = await loadSampler();
       bindStateListener();
       setLoaded(true);
     } catch (error) {
+      setLoaded(false);
       setLoadError(error as Error);
+    } finally {
+      clearTimeout(announce);
     }
   };
 
