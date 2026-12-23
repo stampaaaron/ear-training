@@ -14,7 +14,7 @@ type CadencePlayback = {
 // mounts.
 type PlaybackState = {
   cadence: CadencePlayback | null;
-  /** The chords which were last played through to their end. */
+  /** The chords which were last played up to their final bar. */
   heard: CadenceVoicing[] | null;
 };
 

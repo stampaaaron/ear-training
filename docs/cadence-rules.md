@@ -136,7 +136,7 @@ zurück und wählt neu.
   bleibt lösbar. Er wird orange. War schon die richtige Antwort eingesetzt, wird
   er stattdessen grün mit orangem Rahmen und Augen-Symbol und zählt in der Auswertung als
   richtig, mit dem Hinweis, dass er aufgedeckt wurde.
-- Sobald die Kadenz einmal ganz gehört wurde, ist jeder Takt anwählbar, auch
+- Sobald die Kadenz einmal bis zum letzten Takt gehört wurde, ist jeder Takt anwählbar, auch
   vorgegebene und gelöste, und der Replay-Knopf richtet sich danach. Er spielt
   drei Takte (den davor, den gewählten, den danach), damit die Bewegung hörbar
   bleibt, beim letzten Takt die letzten drei und beim ersten alles von vorne.

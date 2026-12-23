@@ -148,9 +148,13 @@ export const usePlayer = ({
       }, offset);
     });
 
-    // Stopping cancels this, so it only runs when everything was heard.
+    // Stopping cancels these. Reaching the last bar is enough to count as
+    // heard.
     Tone.getTransport().schedule(() => {
-      usePlaybackStore.setState({ cadence: null, heard: cadence });
+      usePlaybackStore.setState({ heard: cadence });
+    }, offset - barDuration);
+    Tone.getTransport().schedule(() => {
+      usePlaybackStore.setState({ cadence: null });
     }, offset);
 
     const startTime = Tone.now();
