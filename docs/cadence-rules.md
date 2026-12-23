@@ -130,7 +130,9 @@ zurück und wählt neu.
 - Richtige Antworten sind danach fix, falsche können korrigiert und erneut
   geprüft werden. Die Lösung wird nur auf Wunsch gezeigt, Takt für Takt mit
   "Reveal bar".
-- Ein einzelner Takt kann aufgedeckt werden. Er ist danach fix, der Rest
+- Ein einzelner Takt kann aufgedeckt werden. "Reveal bar" erscheint erst, wenn
+  man eine Lücke selbst antippt, und verschwindet, sobald ein anderes Feld
+  gewählt wird oder die Auswahl weiterspringt. Er ist danach fix, der Rest
   bleibt lösbar. Er wird orange. War schon die richtige Antwort eingesetzt, wird
   er stattdessen grün mit orangem Rahmen und Augen-Symbol und zählt in der Auswertung als
   richtig, mit dem Hinweis, dass er aufgedeckt wurde.

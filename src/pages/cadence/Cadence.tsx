@@ -80,11 +80,8 @@ export function Cadence() {
   const confirmedCount = countVerdicts('confirmed');
   // A revealed answer which had already been right counts as correct.
   const rightCount = correctCount + confirmedCount;
-  const revealedNote = confirmedCount
-    ? `, but ${confirmedCount} of them revealed`
-    : revealedCount
-      ? `, ${revealedCount} revealed`
-      : '';
+  const allRevealed = revealedCount + confirmedCount;
+  const revealedNote = allRevealed ? `, ${allRevealed} revealed` : '';
   const score = `${rightCount}/${cadence?.gaps.length} correct${revealedNote}`;
   const activeLocked = !!cadence && isLocked(cadence, cadence.activeGap);
 
@@ -157,6 +154,19 @@ export function Cadence() {
       ? Math.min(selectedBar - 1, cadence.chords.length - 3)
       : undefined;
 
+  // Revealing is only offered for a gap the player has tapped. Moving on to the
+  // next gap or selecting another bar takes it away again.
+  const [tapped, setTapped] = useState<{
+    voicings: CadenceVoicing[];
+    gap: number;
+  }>();
+  const offerReveal =
+    !!cadence &&
+    pickedBar === undefined &&
+    !activeLocked &&
+    tapped?.voicings === cadence.voicings &&
+    tapped.gap === cadence.activeGap;
+
   const replay = () => {
     if (!cadence) return;
     if (excerptStart === undefined) playCadence(cadence.voicings);
@@ -226,7 +236,9 @@ export function Cadence() {
       <div ref={stickySentinelRef} className={quizClasses.sentinel} />
       <Stack
         bg="white"
-        p="lg"
+        px="lg"
+        py="sm"
+        gap="xs"
         className={quizClasses.stickyBar}
         data-stuck={isStuck || undefined}
       >
@@ -266,13 +278,14 @@ export function Cadence() {
                     component="button"
                     type="button"
                     withBorder
-                    padding="xs"
+                    padding={6}
                     ta="center"
                     aria-label={`Bar ${index + 1}${editable ? ', open' : ''}`}
                     aria-pressed={selected}
                     disabled={!editable && !heardOnce}
                     onClick={() => {
                       if (editable) {
+                        setTapped({ voicings: cadence.voicings, gap: index });
                         setPicked(undefined);
                         selectGap(index);
                       } else {
@@ -300,11 +313,11 @@ export function Cadence() {
                         : undefined,
                     }}
                   >
-                    {verdict === 'confirmed' && (
+                    {(verdict === 'confirmed' || verdict === 'revealed') && (
                       <IconEye
-                        size={14}
+                        size={11}
                         color="var(--mantine-color-orange-7)"
-                        style={{ position: 'absolute', top: 3, right: 3 }}
+                        style={{ position: 'absolute', top: 1, right: 1 }}
                         aria-label="Revealed"
                       />
                     )}
@@ -326,55 +339,76 @@ export function Cadence() {
             {complete ? (
               <Alert
                 color={solved ? 'green' : 'orange'}
-                title={
-                  solved
-                    ? 'All correct'
-                    : correctCount + confirmedCount
-                      ? 'Done'
-                      : 'Solution'
-                }
                 icon={solved ? <IconCheck /> : <IconInfoCircle />}
+                py={6}
+                styles={{ wrapper: { alignItems: 'center' } }}
               >
-                {!solved && correctCount + confirmedCount > 0 && score}
+                <Group gap="xs" mih={26} wrap="nowrap">
+                  <Text size="sm" fw={700}>
+                    {solved
+                      ? 'All correct'
+                      : correctCount + confirmedCount
+                        ? score
+                        : 'Solution'}
+                  </Text>
+                  <Button
+                    size="compact-sm"
+                    ml="auto"
+                    style={{ flexShrink: 0 }}
+                    px={8}
+                    color={solved ? 'green' : 'orange'}
+                    rightSection={<IconChevronRight size={14} />}
+                    disabled={!loaded}
+                    onClick={handleNext}
+                  >
+                    Next
+                  </Button>
+                </Group>
               </Alert>
             ) : (
+              // The same box as in the other quizzes, one row high. It keeps its
+              // height, so nothing moves when a button appears.
               <Alert
                 color={wrongCount ? 'red' : 'blue'}
-                icon={wrongCount ? <IconX /> : <IconVolume />}
+                icon={
+                  wrongCount ? <IconX /> : playing ? <IconVolume /> : undefined
+                }
+                py={6}
+                styles={{ wrapper: { alignItems: 'center' } }}
               >
-                <Group justify="space-between" gap="xs">
+                <Group justify="space-between" gap="xs" mih={26}>
                   <Text size="sm">
-                    {wrongCount
+                    {wrongCount > 0
                       ? score
-                      : !activeLocked
-                        ? `Choose the chord for bar ${cadence.activeGap + 1}`
-                        : canCheck(cadence)
-                          ? 'Check your answers'
-                          : 'Select an open bar'}
+                      : playing
+                        ? 'Listen'
+                        : cadence.gaps.some((gap) => !cadence.answers[gap]) &&
+                          'Fill the gaps'}
                   </Text>
-                  <Group gap="xs" ml="auto" justify="flex-end">
-                    <Button
-                      size="compact-sm"
-                      variant="subtle"
-                      leftSection={<IconEye size={14} />}
-                      disabled={activeLocked}
-                      onClick={() => {
-                        setPicked(undefined);
-                        revealActiveGap();
-                      }}
-                    >
-                      Reveal bar
-                    </Button>
-                    <Button
-                      size="compact-sm"
-                      disabled={!canCheck(cadence)}
-                      onClick={() => {
-                        setPicked(undefined);
-                        check();
-                      }}
-                    >
-                      Check answers
-                    </Button>
+                  <Group gap="xs" ml="auto">
+                    {offerReveal && (
+                      <Button
+                        size="compact-sm"
+                        variant="subtle"
+                        onClick={() => {
+                          setPicked(undefined);
+                          revealActiveGap();
+                        }}
+                      >
+                        Reveal bar
+                      </Button>
+                    )}
+                    {canCheck(cadence) && (
+                      <Button
+                        size="compact-sm"
+                        onClick={() => {
+                          setPicked(undefined);
+                          check();
+                        }}
+                      >
+                        Check answers
+                      </Button>
+                    )}
                   </Group>
                 </Group>
               </Alert>
