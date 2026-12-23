@@ -63,6 +63,11 @@ export function Set() {
 
   const isCreateForm = !set?.label;
 
+  const hasTwoOptions = hasLength(
+    { min: 2 },
+    'At least two options have to be selected.'
+  );
+
   const chordSupportsVoicings = (chord: Chord, voicings: Voicing[]) =>
     voicings.some((voicing) => isVoicingValidForChord(voicing, chord));
 
@@ -75,28 +80,29 @@ export function Set() {
     validate: {
       label: isNotEmpty('Title must be set.'),
       options: {
-        [formRootRule]:
-          hasLength({ min: 2 }, 'At least two options have to be seleced.') &&
-          ((value, values) => {
-            if (mode === QuizMode.cadences) {
-              return generateCadence(
-                toFunctions(value as QuizOption[]),
-                values.settings?.cadenceBars ?? defaultSettings.cadenceBars
-              )
-                ? undefined
-                : 'This selection allows no cadence. It needs a tonic, V7 or subV7/I and at least one more chord.';
-            }
+        [formRootRule]: (value, values) => {
+          const tooFew = hasTwoOptions(value);
+          if (tooFew) return tooFew;
 
-            return !values.settings?.alternativeVoicings ||
-              (value as Chord[])?.every((chord) =>
-                chordSupportsVoicings(
-                  chord,
-                  values.settings?.voicings ?? alternativeVoicings
-                )
-              )
+          if (mode === QuizMode.cadences) {
+            return generateCadence(
+              toFunctions(value as QuizOption[]),
+              values.settings?.cadenceBars ?? defaultSettings.cadenceBars
+            )
               ? undefined
-              : "Some of your chords selected doesn't support alternative voicings";
-          }),
+              : 'This selection allows no cadence. It needs a tonic, V7 or subV7/I and at least one more chord.';
+          }
+
+          return !values.settings?.alternativeVoicings ||
+            (value as Chord[])?.every((chord) =>
+              chordSupportsVoicings(
+                chord,
+                values.settings?.voicings ?? alternativeVoicings
+              )
+            )
+            ? undefined
+            : "Some of your chords selected doesn't support alternative voicings";
+        },
       },
     },
   });
