@@ -2,12 +2,15 @@
 
 A free, browser-based ear trainer. Train your relative pitch on intervals,
 chords and scales: a sound plays, you pick the answer from a set of options,
-and get instant feedback.
+and get instant feedback. Or train on cadences: a jazz chord progression plays,
+you fill in the missing chord functions, then check your answers.
 
 - **Intervals** — from a unison up through compound intervals
 - **Chords** — seventh chords across major, minor, dominant, diminished,
   augmented and sus qualities, including tensions and alternate voicings
 - **Scales** — pentatonic, major-mode, minor, dominant and symmetric scales
+- **Cadences** — jazz chord progressions in major, 4 or 8 bars long, with
+  diatonic chords, secondary and substitute dominants
 
 Pick a mode, build your own practice sets with the options you want to drill,
 and go. Everything runs client-side — no account, no server, no data leaving
