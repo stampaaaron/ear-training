@@ -49,6 +49,8 @@ import {
   Voicing,
 } from '../../model/voicing';
 import classes from './Set.module.css';
+import { generateCadence, getUnusableFunctions } from '../../helper/cadence';
+import { toFunctions, useNextCadence } from '../../store/cadence';
 
 export function Set() {
   const { id } = useParams();
@@ -57,6 +59,7 @@ export function Set() {
   const { set, mode, updateSet, deleteSet } = useSet(id ?? '');
 
   const { nextQuestion } = useQuiz(set);
+  const nextCadence = useNextCadence();
 
   const isCreateForm = !set?.label;
 
@@ -73,16 +76,26 @@ export function Set() {
       options: {
         [formRootRule]:
           hasLength({ min: 2 }, 'At least two options have to be seleced.') &&
-          ((value, values) =>
-            !values.settings?.alternativeVoicings ||
-            (value as Chord[])?.every((chord) =>
-              chordSupportsVoicings(
-                chord,
-                values.settings?.voicings ?? alternativeVoicings
+          ((value, values) => {
+            if (mode === QuizMode.cadences) {
+              return generateCadence(
+                toFunctions(value as QuizOption[]),
+                values.settings?.cadenceBars ?? defaultSettings.cadenceBars
               )
-            )
+                ? undefined
+                : 'This selection allows no cadence. It needs a tonic, V7 or subV7/I and at least one more chord.';
+            }
+
+            return !values.settings?.alternativeVoicings ||
+              (value as Chord[])?.every((chord) =>
+                chordSupportsVoicings(
+                  chord,
+                  values.settings?.voicings ?? alternativeVoicings
+                )
+              )
               ? undefined
-              : "Some of your chords selected doesn't support alternative voicings"),
+              : "Some of your chords selected doesn't support alternative voicings";
+          }),
       },
     },
   });
@@ -108,17 +121,23 @@ export function Set() {
   const [optionsModalOpen, setOptionsModalOpen] = useState(false);
   const [voicingsModalOpen, setVoicingsModalOpen] = useState(false);
   const [discardModalOpen, setDiscardModalOpen] = useState(false);
-  const [optionsModalFullScreen, setOptionsModalFullScreen] =
-    useState(false);
-  const [voicingsModalFullScreen, setVoicingsModalFullScreen] =
-    useState(false);
+  const [optionsModalFullScreen, setOptionsModalFullScreen] = useState(false);
+  const [voicingsModalFullScreen, setVoicingsModalFullScreen] = useState(false);
   const isMobile = useIsMobile();
 
-  const { handlePlayOption } = usePlayer(
+  const { handlePlayOption, playCadence } = usePlayer(
     form.getValues().settings ?? defaultSettings
   );
 
   if (!set) return null;
+
+  const unusableFunctions =
+    mode === QuizMode.cadences
+      ? getUnusableFunctions(
+          toFunctions(form.getValues().options),
+          form.getValues().settings?.cadenceBars ?? defaultSettings.cadenceBars
+        )
+      : [];
 
   const backUrl: To = {
     pathname: '/sets',
@@ -137,6 +156,27 @@ export function Set() {
   const handleDelete = () => {
     deleteSet(set.key);
     goBack();
+  };
+
+  const handleStart = () => {
+    const values = form.getValues();
+
+    if (mode === QuizMode.cadences) {
+      const cadence = nextCadence(
+        set.key,
+        toFunctions(values.options),
+        values.settings ?? defaultSettings
+      );
+      if (cadence) playCadence(cadence.voicings);
+    } else {
+      const current = nextQuestion(values.options ?? []);
+      handlePlayOption(mode as QuizMode, current.option, current.startNote);
+    }
+
+    navigate({
+      pathname: mode === QuizMode.cadences ? '/cadence' : '/quiz',
+      search: createSearchParams({ quizSet: set.key }).toString(),
+    });
   };
 
   const handleBack = () => {
@@ -212,23 +252,7 @@ export function Set() {
             <Button
               flex={1}
               type="submit"
-              onClick={
-                form.isValid()
-                  ? () => {
-                      const current = nextQuestion(
-                        form.getValues().options ?? []
-                      );
-                      handlePlayOption(mode, current.option, current.startNote);
-
-                      navigate({
-                        pathname: '/quiz',
-                        search: createSearchParams({
-                          quizSet: set.key,
-                        }).toString(),
-                      });
-                    }
-                  : undefined
-              }
+              onClick={form.isValid() ? handleStart : undefined}
             >
               {isCreateForm
                 ? 'Create and Start'
@@ -245,9 +269,7 @@ export function Set() {
           title="Discard set?"
         >
           <Stack>
-            <p>
-              This set hasn't been saved yet. Going back will discard it.
-            </p>
+            <p>This set hasn't been saved yet. Going back will discard it.</p>
             <Group justify="flex-end">
               <Button
                 variant="default"
@@ -298,7 +320,9 @@ export function Set() {
                               (interval, index) => (
                                 <span key={interval}>
                                   {index > 0 && ', '}
-                                  <MusicText raise={false}>{interval}</MusicText>
+                                  <MusicText raise={false}>
+                                    {interval}
+                                  </MusicText>
                                 </span>
                               )
                             )
@@ -312,7 +336,12 @@ export function Set() {
                         showWarning && <IconAlertTriangle size={12} />
                       }
                       key={option.name}
-                      style={{ paddingRight: 4 }}
+                      style={{
+                        paddingRight: 4,
+                        // Roman numerals: "IIm7" must not turn into "IIM7".
+                        textTransform:
+                          mode === QuizMode.cadences ? 'none' : undefined,
+                      }}
                       rightSection={
                         <ActionIcon
                           size={16}
@@ -333,12 +362,21 @@ export function Set() {
                         </ActionIcon>
                       }
                     >
-                      <MusicText raise={!('interval' in option)}>{option.name}</MusicText>
+                      <MusicText raise={!('interval' in option)}>
+                        {option.name}
+                      </MusicText>
                     </Badge>
                   </Tooltip>
                 );
               })}
             </Group>
+            {unusableFunctions.length > 0 &&
+              unusableFunctions.length <
+                (form.getValues().options?.length ?? 0) && (
+                <Text c="dimmed" size="sm">
+                  Never used with this selection: {unusableFunctions.join(', ')}
+                </Text>
+              )}
             {form.errors.options && (
               <Input.Error>{form.errors.options}</Input.Error>
             )}
@@ -439,7 +477,11 @@ export function Set() {
 
           <Stack gap="sm">
             <Title order={3}>Playback settings</Title>
-            <SettingsForm form={form} {...form.getInputProps('settings')} />
+            <SettingsForm
+              mode={mode}
+              form={form}
+              {...form.getInputProps('settings')}
+            />
           </Stack>
         </Stack>
       </Shell>

@@ -2,19 +2,26 @@ import { Card, Group, SimpleGrid, Text, ThemeIcon, Title } from '@mantine/core';
 import { Shell } from '../layout/Shell';
 import { createSearchParams, Link } from 'react-router';
 import { QuizMode, quizModeNames } from '../model/quiz';
-import { IconPiano, IconStairs, IconWaveSine } from '@tabler/icons-react';
+import {
+  IconPiano,
+  IconRoute,
+  IconStairs,
+  IconWaveSine,
+} from '@tabler/icons-react';
 import { ComponentType } from 'react';
 
 const modeIcons: Record<QuizMode, ComponentType<{ size?: number }>> = {
   [QuizMode.intervals]: IconWaveSine,
   [QuizMode.chords]: IconPiano,
   [QuizMode.scales]: IconStairs,
+  [QuizMode.cadences]: IconRoute,
 };
 
 const modeDescriptions: Record<QuizMode, string> = {
   [QuizMode.intervals]: 'From unison up through compound intervals.',
   [QuizMode.chords]: 'Seventh chords, tensions and alternate voicings.',
   [QuizMode.scales]: 'Pentatonic, major-mode, minor, dominant and symmetric.',
+  [QuizMode.cadences]: 'Jazz chord progressions in major (preview).',
 };
 
 export function Modes() {

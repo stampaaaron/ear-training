@@ -5,6 +5,7 @@ import { defaultSettings, Settings } from './settings';
 import { chordSets } from '../model/chordSet';
 import { intervalSets } from '../model/interval';
 import { scaleSets } from '../model/scale';
+import { cadenceSets } from '../model/cadence';
 
 export type QuizOptionBase<G extends string = string> = {
   name: string;
@@ -26,6 +27,7 @@ export const initialSets: { [M in QuizMode]: QuizSet<QuizOption<M>>[] } = {
   [QuizMode.intervals]: intervalSets,
   [QuizMode.chords]: chordSets,
   [QuizMode.scales]: scaleSets,
+  [QuizMode.cadences]: cadenceSets,
 };
 
 export const allSets = Object.values(initialSets).flat();
@@ -37,7 +39,7 @@ type SetsState = {
 export const useSetsStore = create<SetsState>()(
   persist(() => ({ sets: initialSets }), {
     name: 'sets',
-    version: 3,
+    version: 4,
     migrate: (prevState) => {
       const state = prevState as SetsState;
 

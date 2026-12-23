@@ -3,6 +3,7 @@ import {
   Flex,
   Menu,
   RangeSlider,
+  SegmentedControl,
   Slider,
   Space,
   Stack,
@@ -10,6 +11,7 @@ import {
 } from '@mantine/core';
 import { UseFormReturnType } from '@mantine/form';
 import { Settings } from '../store/settings';
+import { QuizMode } from '../model/quiz';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { IconX, IconPlus, IconGripVertical } from '@tabler/icons-react';
 import { Frequency } from 'tone';
@@ -24,9 +26,48 @@ type Props<F extends { settings?: SettingsForm }> = {
   onChange: (values: SettingsForm) => void;
 };
 
+function CadenceSettingsForm<F extends { settings?: SettingsForm }>({
+  form,
+}: Pick<Props<F>, 'form'>) {
+  const bars = form.getInputProps('settings.cadenceBars');
+
+  return (
+    <Stack gap="xl">
+      <Stack gap="xs">
+        <Text>Length</Text>
+        <SegmentedControl
+          data={[
+            { value: '4', label: '4 bars' },
+            { value: '8', label: '8 bars' },
+          ]}
+          value={String(form.getValues().settings?.cadenceBars)}
+          onChange={(value) => bars.onChange(Number(value))}
+        />
+      </Stack>
+      <Stack gap="xs" mb="md">
+        <Text>Tempo: {form.getValues().settings?.cadenceTempo} BPM</Text>
+        <Slider
+          {...form.getInputProps('settings.cadenceTempo')}
+          label={(value) => `${value} BPM`}
+          min={40}
+          max={200}
+          step={5}
+          marks={arrayRange(40, 200, 40).map((value) => ({
+            label: `${value}`,
+            value,
+          }))}
+        />
+      </Stack>
+    </Stack>
+  );
+}
+
 export function SettingsForm<F extends { settings?: SettingsForm }>({
   form,
-}: Props<F>) {
+  mode,
+}: Props<F> & { mode?: QuizMode }) {
+  if (mode === QuizMode.cadences) return <CadenceSettingsForm form={form} />;
+
   return (
     <Stack gap="xl">
       <Stack gap="xs">
