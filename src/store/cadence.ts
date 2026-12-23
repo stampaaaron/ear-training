@@ -3,6 +3,7 @@ import {
   checkAnswers,
   fillGap,
   GapQuiz,
+  revealGap,
   showSolution,
 } from '../helper/answers';
 import { generateCadence } from '../helper/cadence';
@@ -38,6 +39,8 @@ export const answerGap = (answer: ChordFunction) =>
 export const check = () => update(checkAnswers);
 
 export const reveal = () => update(showSolution);
+
+export const revealActiveGap = () => update(revealGap);
 
 export function useNextCadence() {
   return (

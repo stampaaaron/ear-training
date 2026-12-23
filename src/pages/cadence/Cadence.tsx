@@ -30,6 +30,7 @@ import {
   answerGap,
   check,
   reveal,
+  revealActiveGap,
   selectGap,
   toFunctions,
   useCadenceStore,
@@ -40,6 +41,7 @@ import { defaultSettings, useSettings } from '../../store/settings';
 import { useAudio } from '../AudioProvider';
 import quizClasses from '../quiz/Quiz.module.css';
 import classes from './Cadence.module.css';
+import { Playhead } from './Playhead';
 
 const verdictColors: Record<Verdict, string> = {
   correct: 'green',
@@ -66,9 +68,17 @@ export function Cadence() {
   const complete = !!cadence && isComplete(cadence);
   // Revealed answers are worth a look, so only a solved one moves on by itself.
   const solved = !!cadence && isAllCorrect(cadence);
-  const wrongCount =
-    cadence?.gaps.filter((gap) => cadence.verdicts[gap] === 'wrong').length ??
+  const countVerdicts = (verdict: Verdict) =>
+    cadence?.gaps.filter((gap) => cadence.verdicts[gap] === verdict).length ??
     0;
+  const correctCount = countVerdicts('correct');
+  const wrongCount = countVerdicts('wrong');
+  const revealedCount = countVerdicts('revealed');
+  const score = [
+    `${correctCount} of ${cadence?.gaps.length} correct`,
+    ...(revealedCount ? [`${revealedCount} revealed`] : []),
+  ].join(', ');
+  const activeLocked = !!cadence && isLocked(cadence, cadence.activeGap);
 
   const { ref: stickySentinelRef, entry } = useIntersection({
     rootMargin: '-64px 0px 0px 0px',
@@ -234,14 +244,19 @@ export function Cadence() {
                   </Card>
                 );
               })}
+              <Playhead />
             </div>
 
             {complete ? (
               <Alert
                 color={solved ? 'green' : 'orange'}
-                title={solved ? 'All correct' : 'Solution'}
+                title={
+                  solved ? 'All correct' : correctCount ? 'Done' : 'Solution'
+                }
                 icon={solved ? <IconCheck /> : <IconInfoCircle />}
-              />
+              >
+                {!solved && correctCount > 0 && score}
+              </Alert>
             ) : (
               <Alert
                 color={wrongCount ? 'red' : 'blue'}
@@ -250,10 +265,22 @@ export function Cadence() {
                 <Group justify="space-between" gap="xs">
                   <Text size="sm">
                     {wrongCount
-                      ? `${cadence.gaps.length - wrongCount} of ${cadence.gaps.length} correct`
-                      : `Choose the chord for bar ${cadence.activeGap + 1}`}
+                      ? score
+                      : !activeLocked
+                        ? `Choose the chord for bar ${cadence.activeGap + 1}`
+                        : canCheck(cadence)
+                          ? 'Check your answers'
+                          : 'Select an open bar'}
                   </Text>
-                  <Group gap="xs">
+                  <Group gap="xs" ml="auto" justify="flex-end">
+                    <Button
+                      size="compact-sm"
+                      variant="subtle"
+                      disabled={activeLocked}
+                      onClick={revealActiveGap}
+                    >
+                      Reveal bar
+                    </Button>
                     {wrongCount > 0 && (
                       <Button
                         size="compact-sm"

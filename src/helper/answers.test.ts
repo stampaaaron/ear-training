@@ -6,6 +6,7 @@ import {
   GapQuiz,
   isAllCorrect,
   isComplete,
+  revealGap,
   showSolution,
 } from './answers';
 
@@ -43,6 +44,18 @@ describe('gap quiz', () => {
 
     const retried = checkAnswers(fillGap(checked, 'IIm7'));
     expect(isAllCorrect(retried)).toBe(true);
+  });
+
+  it('reveals a single gap and leaves the rest to solve', () => {
+    const revealed = revealGap(quiz);
+    expect(revealed.answers).toEqual({ 1: 'IIm7' });
+    expect(revealed.verdicts).toEqual({ 1: 'revealed' });
+    expect(revealed.activeGap).toBe(2);
+
+    const checked = checkAnswers(fillGap(revealed, 'V7'));
+    expect(checked.verdicts).toEqual({ 1: 'revealed', 2: 'correct' });
+    expect(isComplete(checked)).toBe(true);
+    expect(isAllCorrect(checked)).toBe(false);
   });
 
   it('completes without counting revealed answers as correct', () => {

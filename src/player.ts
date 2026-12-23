@@ -1,6 +1,7 @@
 import * as Tone from 'tone';
 import { Interval, intervalDistanceMap } from './model/interval';
 import { defaultSettings, Settings } from './store/settings';
+import { usePlaybackStore } from './store/playback';
 import { QuizOption, QuizMode } from './model/quiz';
 import { CadenceVoicing } from './model/voiceLeading';
 import { useAudio } from './pages/AudioProvider';
@@ -37,6 +38,7 @@ export const usePlayer = ({
     const transport = Tone.getTransport();
     transport.cancel();
     transport.stop();
+    usePlaybackStore.setState({ cadence: null });
     getPiano()?.releaseAll(Tone.now());
   };
 
@@ -142,7 +144,11 @@ export const usePlayer = ({
       }, offset);
     });
 
-    Tone.getTransport().start();
+    const startTime = Tone.now();
+    Tone.getTransport().start(startTime);
+    usePlaybackStore.setState({
+      cadence: { startTime, barDuration, bars: cadence.length },
+    });
   };
 
   const handlePlayOption = <M extends QuizMode>(

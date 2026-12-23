@@ -129,6 +129,8 @@ zurück und wählt neu.
   Geprüft wird erst auf Knopfdruck, wenn alle gefüllt sind.
 - Richtige Antworten sind danach fix, falsche können korrigiert und erneut
   geprüft werden. Die Lösung wird nur auf Wunsch gezeigt.
+- Ein einzelner Takt kann aufgedeckt werden. Er wird orange, ist fix und zählt
+  nicht als richtig, der Rest bleibt lösbar.
 - Für jede Lücke wählt man eine Funktion aus dem Set. Auch die Tonika muss
   genau bestimmt werden: `I6` und `Ij7` sind verschiedene Antworten.
 

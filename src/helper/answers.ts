@@ -26,22 +26,44 @@ export const canCheck = (quiz: GapQuiz) =>
   quiz.gaps.every((gap) => quiz.answers[gap]) &&
   quiz.gaps.some((gap) => !quiz.verdicts[gap]);
 
+// The next gap after the active one which is still empty, wrapping around.
+const nextEmptyGap = (
+  { gaps, activeGap }: GapQuiz,
+  answers: GapQuiz['answers']
+) => {
+  const empty = gaps.filter((gap) => !answers[gap]);
+  return empty.find((gap) => gap > activeGap) ?? empty[0] ?? activeGap;
+};
+
 /** Fills the active gap and moves on to the next empty one. */
 export const fillGap = (quiz: GapQuiz, answer: ChordFunction): GapQuiz => {
-  const { gaps, activeGap } = quiz;
+  const { activeGap } = quiz;
   if (isLocked(quiz, activeGap)) return quiz;
 
   const answers = { ...quiz.answers, [activeGap]: answer };
   const verdicts = { ...quiz.verdicts };
   delete verdicts[activeGap];
 
-  const empty = gaps.filter((gap) => !answers[gap]);
-
   return {
     ...quiz,
     answers,
     verdicts,
-    activeGap: empty.find((gap) => gap > activeGap) ?? empty[0] ?? activeGap,
+    activeGap: nextEmptyGap(quiz, answers),
+  };
+};
+
+/** Gives away the active gap only, so that the rest can still be solved. */
+export const revealGap = (quiz: GapQuiz): GapQuiz => {
+  const { activeGap } = quiz;
+  if (isLocked(quiz, activeGap)) return quiz;
+
+  const answers = { ...quiz.answers, [activeGap]: quiz.chords[activeGap] };
+
+  return {
+    ...quiz,
+    answers,
+    verdicts: { ...quiz.verdicts, [activeGap]: 'revealed' },
+    activeGap: nextEmptyGap(quiz, answers),
   };
 };
 
