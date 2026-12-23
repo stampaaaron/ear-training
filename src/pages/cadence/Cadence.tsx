@@ -3,6 +3,7 @@ import { useIntersection, useMediaQuery } from '@mantine/hooks';
 import {
   IconCheck,
   IconChevronRight,
+  IconEye,
   IconInfoCircle,
   IconPlayerPause,
   IconPlayerPlay,
@@ -29,7 +30,6 @@ import { usePlayer } from '../../player';
 import {
   answerGap,
   check,
-  reveal,
   revealActiveGap,
   selectGap,
   toFunctions,
@@ -49,6 +49,7 @@ const verdictColors: Record<Verdict, string> = {
   correct: 'green',
   wrong: 'red',
   revealed: 'orange',
+  confirmed: 'green',
 };
 
 export function Cadence() {
@@ -76,10 +77,15 @@ export function Cadence() {
   const correctCount = countVerdicts('correct');
   const wrongCount = countVerdicts('wrong');
   const revealedCount = countVerdicts('revealed');
-  const score = [
-    `${correctCount} of ${cadence?.gaps.length} correct`,
-    ...(revealedCount ? [`${revealedCount} revealed`] : []),
-  ].join(', ');
+  const confirmedCount = countVerdicts('confirmed');
+  // A revealed answer which had already been right counts as correct.
+  const rightCount = correctCount + confirmedCount;
+  const revealedNote = confirmedCount
+    ? `, but ${confirmedCount} of them revealed`
+    : revealedCount
+      ? `, ${revealedCount} revealed`
+      : '';
+  const score = `${rightCount}/${cadence?.gaps.length} correct${revealedNote}`;
   const activeLocked = !!cadence && isLocked(cadence, cadence.activeGap);
 
   const { ref: stickySentinelRef, entry } = useIntersection({
@@ -279,17 +285,29 @@ export function Cadence() {
                     bg={verdict ? `${color}.0` : isGap ? 'white' : 'gray.1'}
                     style={{
                       cursor: editable || heardOnce ? 'pointer' : 'default',
-                      borderColor: color
-                        ? `var(--mantine-color-${color}-6)`
-                        : undefined,
+                      // Right, but with help: green with an orange frame.
+                      borderColor:
+                        verdict === 'confirmed'
+                          ? 'var(--mantine-color-orange-6)'
+                          : color
+                            ? `var(--mantine-color-${color}-6)`
+                            : undefined,
                       borderStyle: editable && !answer ? 'dashed' : 'solid',
                       // Drawn outside of the layout: a wider border would move
                       // everything below on selection.
                       outline: selected
-                        ? `1px solid var(--mantine-color-${color ?? 'blue'}-6)`
+                        ? `1px solid var(--mantine-color-${verdict === 'confirmed' ? 'orange' : (color ?? 'blue')}-6)`
                         : undefined,
                     }}
                   >
+                    {verdict === 'confirmed' && (
+                      <IconEye
+                        size={14}
+                        color="var(--mantine-color-orange-7)"
+                        style={{ position: 'absolute', top: 3, right: 3 }}
+                        aria-label="Revealed"
+                      />
+                    )}
                     <Text c={isGap && !answer ? 'dimmed' : undefined}>
                       {!isGap ? (
                         <MusicText>{chord}</MusicText>
@@ -309,11 +327,15 @@ export function Cadence() {
               <Alert
                 color={solved ? 'green' : 'orange'}
                 title={
-                  solved ? 'All correct' : correctCount ? 'Done' : 'Solution'
+                  solved
+                    ? 'All correct'
+                    : correctCount + confirmedCount
+                      ? 'Done'
+                      : 'Solution'
                 }
                 icon={solved ? <IconCheck /> : <IconInfoCircle />}
               >
-                {!solved && correctCount > 0 && score}
+                {!solved && correctCount + confirmedCount > 0 && score}
               </Alert>
             ) : (
               <Alert
@@ -334,6 +356,7 @@ export function Cadence() {
                     <Button
                       size="compact-sm"
                       variant="subtle"
+                      leftSection={<IconEye size={14} />}
                       disabled={activeLocked}
                       onClick={() => {
                         setPicked(undefined);
@@ -342,18 +365,6 @@ export function Cadence() {
                     >
                       Reveal bar
                     </Button>
-                    {wrongCount > 0 && (
-                      <Button
-                        size="compact-sm"
-                        variant="subtle"
-                        onClick={() => {
-                          setPicked(undefined);
-                          reveal();
-                        }}
-                      >
-                        Show solution
-                      </Button>
-                    )}
                     <Button
                       size="compact-sm"
                       disabled={!canCheck(cadence)}

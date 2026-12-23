@@ -8,7 +8,7 @@ Status: Die erste Version ist umgesetzt.
 
 - Nur Dur.
 - Keine Trugschlüsse, keine offenen Enden.
-- Ein Akkord pro Takt, 4 oder 8 Takte.
+- Ein Akkord pro Takt, 8 oder 12 Takte.
 
 ## Vokabular und Sets
 
@@ -24,7 +24,7 @@ Status: Die erste Version ist umgesetzt.
 
 Ein **Set** legt fest, welche Funktionen vorkommen. Man kann es selbst
 zusammenstellen, jede Funktion einzeln. Kadenz-Sets funktionieren wie die
-Sets der anderen Modi. Pro Set werden ausserdem die Länge (4 oder 8 Takte,
+Sets der anderen Modi. Pro Set werden ausserdem die Länge (8 oder 12 Takte,
 Standard 8) und das Tempo (40 bis 200 BPM, Standard 100, ein Takt zu vier
 Schlägen) eingestellt. Vorgegeben sind:
 
@@ -120,17 +120,20 @@ zurück und wählt neu.
 
   | Takte | Lücken bei 0 % | Lücken bei 70 % |
   |---|---|---|
-  | 4 | 2 | 1 |
   | 8 | 6 | 2 |
+  | 12 | 10 | 3 |
 
 - Welche Positionen vorausgefüllt sind, ist zufällig.
 - Der Anteil ist pro Set einstellbar, Standard 50 %.
 - Die Lücken können in beliebiger Reihenfolge gefüllt und geändert werden.
   Geprüft wird erst auf Knopfdruck, wenn alle gefüllt sind.
 - Richtige Antworten sind danach fix, falsche können korrigiert und erneut
-  geprüft werden. Die Lösung wird nur auf Wunsch gezeigt.
-- Ein einzelner Takt kann aufgedeckt werden. Er wird orange, ist fix und zählt
-  nicht als richtig, der Rest bleibt lösbar.
+  geprüft werden. Die Lösung wird nur auf Wunsch gezeigt, Takt für Takt mit
+  "Reveal bar".
+- Ein einzelner Takt kann aufgedeckt werden. Er ist danach fix, der Rest
+  bleibt lösbar. Er wird orange. War schon die richtige Antwort eingesetzt, wird
+  er stattdessen grün mit orangem Rahmen und Augen-Symbol und zählt in der Auswertung als
+  richtig, mit dem Hinweis, dass er aufgedeckt wurde.
 - Sobald die Kadenz einmal ganz gehört wurde, ist jeder Takt anwählbar, auch
   vorgegebene und gelöste, und der Replay-Knopf richtet sich danach. Er spielt
   drei Takte (den davor, den gewählten, den danach), damit die Bewegung hörbar

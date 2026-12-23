@@ -38,8 +38,8 @@ function CadenceSettingsForm<F extends { settings?: SettingsForm }>({
         <Text>Length</Text>
         <SegmentedControl
           data={[
-            { value: '4', label: '4 bars' },
             { value: '8', label: '8 bars' },
+            { value: '12', label: '12 bars' },
           ]}
           value={String(form.getValues().settings?.cadenceBars)}
           onChange={(value) => bars.onChange(Number(value))}

@@ -1,6 +1,7 @@
 import { ChordFunction } from '../model/cadence';
 
-export type Verdict = 'correct' | 'wrong' | 'revealed';
+// `confirmed`: revealed, but the right answer had already been filled in.
+export type Verdict = 'correct' | 'wrong' | 'revealed' | 'confirmed';
 
 export type GapQuiz = {
   chords: ChordFunction[];
@@ -13,7 +14,7 @@ export type GapQuiz = {
 };
 
 export const isLocked = (quiz: GapQuiz, gap: number) =>
-  quiz.verdicts[gap] === 'correct' || quiz.verdicts[gap] === 'revealed';
+  !!quiz.verdicts[gap] && quiz.verdicts[gap] !== 'wrong';
 
 export const isComplete = (quiz: GapQuiz) =>
   quiz.gaps.every((gap) => isLocked(quiz, gap));
@@ -58,11 +59,15 @@ export const revealGap = (quiz: GapQuiz): GapQuiz => {
   if (isLocked(quiz, activeGap)) return quiz;
 
   const answers = { ...quiz.answers, [activeGap]: quiz.chords[activeGap] };
+  const verdict: Verdict =
+    quiz.answers[activeGap] === quiz.chords[activeGap]
+      ? 'confirmed'
+      : 'revealed';
 
   return {
     ...quiz,
     answers,
-    verdicts: { ...quiz.verdicts, [activeGap]: 'revealed' },
+    verdicts: { ...quiz.verdicts, [activeGap]: verdict },
     activeGap: nextEmptyGap(quiz, answers),
   };
 };
@@ -72,7 +77,7 @@ export const checkAnswers = (quiz: GapQuiz): GapQuiz => {
 
   const verdicts = { ...quiz.verdicts };
   for (const gap of quiz.gaps) {
-    if (verdicts[gap] === 'revealed') continue;
+    if (isLocked(quiz, gap)) continue;
     verdicts[gap] =
       quiz.answers[gap] === quiz.chords[gap] ? 'correct' : 'wrong';
   }
@@ -83,16 +88,4 @@ export const checkAnswers = (quiz: GapQuiz): GapQuiz => {
     activeGap:
       quiz.gaps.find((gap) => verdicts[gap] === 'wrong') ?? quiz.activeGap,
   };
-};
-
-export const showSolution = (quiz: GapQuiz): GapQuiz => {
-  const answers = { ...quiz.answers };
-  const verdicts = { ...quiz.verdicts };
-  for (const gap of quiz.gaps) {
-    if (verdicts[gap] === 'correct') continue;
-    answers[gap] = quiz.chords[gap];
-    verdicts[gap] = 'revealed';
-  }
-
-  return { ...quiz, answers, verdicts };
 };

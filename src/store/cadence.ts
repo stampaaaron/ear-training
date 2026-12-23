@@ -1,11 +1,5 @@
 import { create } from 'zustand';
-import {
-  checkAnswers,
-  fillGap,
-  GapQuiz,
-  revealGap,
-  showSolution,
-} from '../helper/answers';
+import { checkAnswers, fillGap, GapQuiz, revealGap } from '../helper/answers';
 import { generateCadence } from '../helper/cadence';
 import { pickGaps } from '../helper/gaps';
 import { ChordFunction } from '../model/cadence';
@@ -37,8 +31,6 @@ export const answerGap = (answer: ChordFunction) =>
   update((current) => fillGap(current, answer));
 
 export const check = () => update(checkAnswers);
-
-export const reveal = () => update(showSolution);
 
 export const revealActiveGap = () => update(revealGap);
 

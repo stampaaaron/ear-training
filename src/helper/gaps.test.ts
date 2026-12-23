@@ -4,10 +4,10 @@ import { pickGaps } from './gaps';
 describe('pickGaps', () => {
   // The table in docs/cadence-rules.md
   it.each([
-    [4, 0, 2],
-    [4, 0.7, 1],
     [8, 0, 6],
     [8, 0.7, 2],
+    [12, 0, 10],
+    [12, 0.7, 3],
   ])('%i bars with %d prefilled leave %i gaps', (length, prefill, gaps) => {
     expect(pickGaps(length, prefill)).toHaveLength(gaps);
   });

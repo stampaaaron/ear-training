@@ -9,7 +9,7 @@ you fill in the missing chord functions, then check your answers.
 - **Chords** — seventh chords across major, minor, dominant, diminished,
   augmented and sus qualities, including tensions and alternate voicings
 - **Scales** — pentatonic, major-mode, minor, dominant and symmetric scales
-- **Cadences** — jazz chord progressions in major, 4 or 8 bars long, with
+- **Cadences** — jazz chord progressions in major, 8 or 12 bars long, with
   diatonic chords, secondary and substitute dominants
 
 Pick a mode, build your own practice sets with the options you want to drill,

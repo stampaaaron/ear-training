@@ -7,7 +7,6 @@ import {
   isAllCorrect,
   isComplete,
   revealGap,
-  showSolution,
 } from './answers';
 
 const quiz: GapQuiz = {
@@ -58,8 +57,22 @@ describe('gap quiz', () => {
     expect(isAllCorrect(checked)).toBe(false);
   });
 
+  it('remembers that a revealed answer had been right', () => {
+    const filled = { ...fillGap(quiz, 'IIm7'), activeGap: 1 };
+    const revealed = revealGap(filled);
+    expect(revealed.verdicts[1]).toBe('confirmed');
+    expect(fillGap({ ...revealed, activeGap: 1 }, 'V7').answers[1]).toBe(
+      'IIm7'
+    );
+
+    const checked = checkAnswers(fillGap(revealed, 'V7'));
+    expect(checked.verdicts).toEqual({ 1: 'confirmed', 2: 'correct' });
+    expect(isComplete(checked)).toBe(true);
+    expect(isAllCorrect(checked)).toBe(false);
+  });
+
   it('completes without counting revealed answers as correct', () => {
-    const solved = showSolution(quiz);
+    const solved = revealGap(revealGap(quiz));
 
     expect(solved.answers).toEqual({ 1: 'IIm7', 2: 'V7' });
     expect(isComplete(solved)).toBe(true);

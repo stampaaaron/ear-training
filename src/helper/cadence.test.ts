@@ -42,7 +42,7 @@ const expectInvariants = (
 describe.each(cadenceSets)('$label', ({ options }) => {
   const functions = options!.map(({ name }) => name);
 
-  it.each([4, 8])('keeps the invariants over %i bars', (length) => {
+  it.each([8, 12])('keeps the invariants over %i bars', (length) => {
     const random = seededRandom(length);
 
     for (let i = 0; i < 2000; i++) {
@@ -63,7 +63,7 @@ describe('custom sets', () => {
     for (let i = 0; i < 2000; i++) {
       const functions = chordFunctions.filter(() => random() < 0.5);
 
-      for (const length of [4, 8]) {
+      for (const length of [8, 12]) {
         const cadence = generateCadence(functions, length, random);
         if (cadence) expectInvariants(cadence, functions, length);
       }
