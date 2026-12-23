@@ -10,6 +10,8 @@ export const defaultSettings = {
   playBackModes: ['harmonic', 'ascending'] as PlaybackMode[],
   delayBetweenModes: 0.5,
   autoPlayNext: true,
+  // Cadence quiz: show chords as degrees (IIm7) or as symbols (Dm7).
+  chordSymbols: false,
   cadenceBars: 8,
   cadenceTempo: 100, // BPM, one chord per bar of 4 beats
   cadenceBassVolume: 0.6,

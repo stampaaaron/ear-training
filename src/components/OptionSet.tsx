@@ -13,6 +13,7 @@ type OptionSetProps<M extends QuizMode> = {
   onSelect: (option: QuizOption<M>) => void;
   isDisabled?: (option: QuizOption<M>) => boolean;
   resolveColor?: (option: QuizOption<M>) => string | undefined;
+  getName?: (option: QuizOption<M>) => string;
 };
 
 export function OptionSet<M extends QuizMode>({
@@ -24,6 +25,7 @@ export function OptionSet<M extends QuizMode>({
   selectedOptions,
   isDisabled,
   resolveColor,
+  getName = (option) => option.name,
 }: OptionSetProps<M>) {
   const {
     quiz: { revealed },
@@ -62,7 +64,9 @@ export function OptionSet<M extends QuizMode>({
                 ))
               }
             >
-              <MusicText raise={!('interval' in option)}>{option.name}</MusicText>
+              <MusicText raise={!('interval' in option)}>
+                {getName(option)}
+              </MusicText>
             </Button>
           );
         })}

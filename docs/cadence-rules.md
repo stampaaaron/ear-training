@@ -142,6 +142,8 @@ zurück und wählt neu.
   bleibt, beim letzten Takt die letzten drei und beim ersten alles von vorne.
   Einzelne Takte lassen sich nicht abspielen. Antworten gehen immer in die
   aktive Lücke.
+- Auf der Quizseite lässt sich zwischen Stufen (`IIm7`) und Akkordsymbolen in
+  der Tonart der Kadenz (`Dm7`) umschalten. Die Wahl bleibt gespeichert.
 
 ## Wiedergabe
 

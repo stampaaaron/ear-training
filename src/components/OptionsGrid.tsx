@@ -12,6 +12,8 @@ type OptionsGridProps<M extends QuizMode> = {
   isDisabled?: (option: QuizOption<M>) => boolean;
   resolveColor?: (option: QuizOption<M>) => string | undefined;
   quizMode: M;
+  // What an option is labelled with, if not its name.
+  getName?: (option: QuizOption<M>) => string;
 };
 
 export function OptionsGrid<M extends QuizMode>({
@@ -24,6 +26,7 @@ export function OptionsGrid<M extends QuizMode>({
   isDisabled,
   resolveColor,
   quizMode,
+  getName,
 }: OptionsGridProps<M>) {
   const groupEntries = Object.entries(quizGroups[quizMode]);
   const options = availableOptions ?? quizOptions[quizMode] ?? [];
@@ -55,6 +58,7 @@ export function OptionsGrid<M extends QuizMode>({
                 onSelect={handleSelect}
                 isDisabled={isDisabled}
                 resolveColor={resolveColor}
+                getName={getName}
                 guess={optionGuess}
                 guessedCorrectly={guessedCorrectly}
               />
@@ -70,6 +74,7 @@ export function OptionsGrid<M extends QuizMode>({
           guess={optionGuess}
           guessedCorrectly={guessedCorrectly}
           isDisabled={isDisabled}
+          getName={getName}
         />
       )}
     </Stack>

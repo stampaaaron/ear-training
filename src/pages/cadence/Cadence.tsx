@@ -1,4 +1,13 @@
-import { Alert, Button, Card, Group, Stack, Switch, Text } from '@mantine/core';
+import {
+  Alert,
+  Button,
+  Card,
+  Group,
+  SegmentedControl,
+  Stack,
+  Switch,
+  Text,
+} from '@mantine/core';
 import { useIntersection, useMediaQuery } from '@mantine/hooks';
 import {
   IconCheck,
@@ -24,7 +33,8 @@ import {
   isLocked,
   Verdict,
 } from '../../helper/answers';
-import { chordFunctions } from '../../model/cadence';
+import { ChordFunction, chordFunctions } from '../../model/cadence';
+import { getChordSymbol } from '../../model/chordNames';
 import { QuizMode, QuizOption } from '../../model/quiz';
 import { usePlayer } from '../../player';
 import {
@@ -60,6 +70,7 @@ export function Cadence() {
   const globalSettings = useSettings();
   const settings = { ...defaultSettings, ...(set?.settings ?? globalSettings) };
   const autoPlayNext = useSettings((s) => s.autoPlayNext);
+  const chordSymbols = useSettings((s) => s.chordSymbols);
 
   const { playCadence, stopAll } = usePlayer(settings);
   const { loaded, loadError } = useAudio();
@@ -181,6 +192,12 @@ export function Cadence() {
     excerptStart !== undefined
       ? `Bars ${excerptStart + 1}–${excerptStart + 3}`
       : 'Replay';
+
+  // The first chord is the tonic, so its bass note gives the key.
+  const label = (chordFunction: ChordFunction) =>
+    chordSymbols && cadence
+      ? getChordSymbol(chordFunction, cadence.voicings[0].bass)
+      : chordFunction;
 
   const playbackControls = (
     <Button.Group w="100%">
@@ -323,9 +340,9 @@ export function Cadence() {
                     )}
                     <Text c={isGap && !answer ? 'dimmed' : undefined}>
                       {!isGap ? (
-                        <MusicText>{chord}</MusicText>
+                        <MusicText>{label(chord)}</MusicText>
                       ) : answer ? (
-                        <MusicText>{answer}</MusicText>
+                        <MusicText>{label(answer)}</MusicText>
                       ) : (
                         '?'
                       )}
@@ -419,7 +436,27 @@ export function Cadence() {
       </Stack>
 
       {cadence && (
+        <SegmentedControl
+          size="xs"
+          ml="auto"
+          mb="xs"
+          display="flex"
+          w="fit-content"
+          aria-label="Chord names"
+          data={[
+            { value: 'degrees', label: 'I II V' },
+            { value: 'symbols', label: 'C Dm G' },
+          ]}
+          value={chordSymbols ? 'symbols' : 'degrees'}
+          onChange={(value) =>
+            useSettings.setState({ chordSymbols: value === 'symbols' })
+          }
+        />
+      )}
+
+      {cadence && (
         <OptionsGrid
+          getName={(option) => label(option.name)}
           quizMode={QuizMode.cadences}
           availableOptions={options as QuizOption<QuizMode.cadences>[]}
           value={
