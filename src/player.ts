@@ -1,12 +1,8 @@
 import * as Tone from 'tone';
 import { Interval, intervalDistanceMap } from './model/interval';
-import { Settings } from './store/settings';
+import { defaultSettings, Settings } from './store/settings';
 import { QuizOption, QuizMode } from './model/quiz';
-import {
-  ChordFunction,
-  chordFunctionIntervalMap,
-  chordFunctionVoicings,
-} from './model/cadence';
+import { CadenceVoicing } from './model/voiceLeading';
 import { useAudio } from './pages/AudioProvider';
 import { resolveVoicingOctaveIntervals, Voicing } from './model/voicing';
 
@@ -32,6 +28,7 @@ export const usePlayer = ({
   delayBetweenModes,
   startNoteRange,
   playBackModes,
+  cadenceTempo = defaultSettings.cadenceTempo,
 }: Settings) => {
   const { getPiano, resetAudioIfNeeded } = useAudio();
 
@@ -117,35 +114,26 @@ export const usePlayer = ({
     Tone.getTransport().start();
   };
 
-  const playCadence = async (
-    cadence: ChordFunction[],
-    startNote = getRandomMidiNote(startNoteRange)
-  ) => {
+  const playCadence = async (cadence: CadenceVoicing[]) => {
     await resetAudioIfNeeded();
     await Tone.start();
+    await Tone.loaded();
 
     stopAll();
     Tone.getTransport().position = 0;
 
+    const barDuration = (4 * 60) / cadenceTempo;
     let offset = 0;
 
-    cadence.forEach((chordFunction) => {
-      const root = Tone.Frequency(startNote, 'midi')
-        .transpose(intervalDistanceMap[chordFunctionIntervalMap[chordFunction]])
-        .toMidi();
-
-      const notes = chordFunctionVoicings[chordFunction].intervals.map((note) =>
-        Tone.Frequency(root, 'midi')
-          .transpose(intervalDistanceMap[note])
-          .toMidi()
+    cadence.forEach(({ bass, upper }) => {
+      const notes = [bass, ...upper].map((note) =>
+        Tone.Frequency(note, 'midi').toNote()
       );
-
-      notes.push(Tone.Frequency(root, 'midi').transpose(-12).toMidi());
 
       Tone.getTransport().schedule((time) => {
         getPiano()?.triggerAttack(notes, time, 0.8);
       }, offset);
-      offset += releaseDelay;
+      offset += barDuration;
       Tone.getTransport().schedule((time) => {
         getPiano()?.releaseAll(time);
       }, offset);

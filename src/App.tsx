@@ -7,7 +7,6 @@ import { Landing } from './pages/Landing';
 import { Modes } from './pages/Modes';
 import { Settings } from './pages/Settings';
 import { NewSet } from './pages/set/NewSet';
-import { Cadence } from './pages/cadance/Cadence';
 import { Sets } from './pages/set/Sets';
 import { Set } from './pages/set/Set';
 import { AudioProvider } from './pages/AudioProvider';
@@ -31,9 +30,6 @@ function App() {
                 </Route>
                 <Route path="/quiz">
                   <Route path="" element={<Quiz />} />
-                </Route>
-                <Route path="/cadence">
-                  <Route path="" element={<Cadence />} />
                 </Route>
                 <Route path="/settings" element={<Settings />} />
               </Routes>

@@ -10,6 +10,8 @@ export const defaultSettings = {
   playBackModes: ['harmonic', 'ascending'] as PlaybackMode[],
   delayBetweenModes: 0.5,
   autoPlayNext: true,
+  cadenceBars: 8,
+  cadenceTempo: 100, // BPM, one chord per bar of 4 beats
   alternativeVoicings: false,
   voicings: alternativeVoicings,
 };
