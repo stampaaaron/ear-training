@@ -1,6 +1,10 @@
 import { create } from 'zustand';
 import { checkAnswers, fillGap, GapQuiz, revealGap } from '../helper/answers';
-import { generateCadence } from '../helper/cadence';
+import {
+  generateFocusedCadence,
+  getFocusFunctions,
+  getFocusPositions,
+} from '../helper/cadence';
 import { pickGaps } from '../helper/gaps';
 import { ChordFunction } from '../model/cadence';
 import { QuizOption } from '../model/quiz';
@@ -40,17 +44,19 @@ export function useNextCadence() {
     functions: ChordFunction[],
     settings: Settings
   ): Cadence | undefined => {
-    const chords = generateCadence(
-      functions,
-      settings.cadenceBars ?? defaultSettings.cadenceBars
-    );
+    const length = settings.cadenceBars ?? defaultSettings.cadenceBars;
+    const focus = getFocusFunctions(functions, length);
+    const chords = generateFocusedCadence(functions, length, focus);
 
     let current: Cadence | undefined;
 
     if (chords) {
       const gaps = pickGaps(
         chords.length,
-        settings.cadencePrefill ?? defaultSettings.cadencePrefill
+        settings.cadencePrefill ?? defaultSettings.cadencePrefill,
+        Math.random,
+        // Ask for at least one of the chords the set is about.
+        getFocusPositions(chords, focus)
       );
 
       current = {

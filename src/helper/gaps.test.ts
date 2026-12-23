@@ -21,6 +21,14 @@ describe('pickGaps', () => {
     }
   });
 
+  it('keeps one of the wanted positions open', () => {
+    for (let i = 0; i < 200; i++) {
+      const gaps = pickGaps(8, 0.7, Math.random, [2, 5]);
+      expect(gaps).toHaveLength(2);
+      expect(gaps.includes(2) || gaps.includes(5)).toBe(true);
+    }
+  });
+
   it('caps the prefilled share', () => {
     expect(pickGaps(8, 1)).toHaveLength(2);
   });

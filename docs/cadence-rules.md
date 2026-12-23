@@ -108,6 +108,20 @@ Gewicht. Akkorde, die eine Invariante verletzen oder nicht im Set sind, fallen
 vorher weg. Bleibt kein Vorgänger übrig, geht der Generator einen Schritt
 zurück und wählt neu.
 
+## Fokus-Akkorde
+
+Ein Set dreht sich um die Akkorde seiner höchsten Gruppe: die
+Substitutdominanten, sonst die Zwischendominanten. Ein rein diatonisches Set hat
+keinen Fokus. Das gilt automatisch auch für eigene Sets.
+
+- Jede Kadenz enthält mindestens einen Fokus-Akkord. Die Dominante direkt vor
+  der Schluss-Tonika zählt dabei nicht, sonst läge die gesuchte Stelle oft am
+  selben Ort.
+- Mindestens einer davon ist eine Lücke.
+- Die Gewichte bleiben unverändert: Kadenzen ohne Fokus-Akkord werden verworfen
+  und neu erzeugt.
+- Akkorde, die in keiner Kadenz vorkommen können, zählen nicht zum Fokus.
+
 ## Lücken-Übung
 
 - Die Kadenz wird abgespielt. Ein Teil der Akkorde ist sichtbar, der Rest

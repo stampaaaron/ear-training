@@ -7,7 +7,13 @@ import {
   isDominant,
   isTonic,
 } from '../model/cadence';
-import { generateCadence, getUnusableFunctions } from './cadence';
+import {
+  generateCadence,
+  generateFocusedCadence,
+  getFocusFunctions,
+  getFocusPositions,
+  getUnusableFunctions,
+} from './cadence';
 
 // Deterministic, so that a failure can be reproduced.
 const seededRandom = (seed: number) => () => {
@@ -82,5 +88,66 @@ describe('custom sets', () => {
     expect(getUnusableFunctions(['Ij7', 'IIm7', 'V7', 'V7/III'], 8)).toEqual([
       'V7/III',
     ]);
+  });
+});
+
+describe('focus chords', () => {
+  const functionsOf = (key: string) =>
+    cadenceSets.find((s) => s.key === key)!.options!.map(({ name }) => name);
+
+  it('are those of the most advanced group in the set', () => {
+    const substitutes = getFocusFunctions(
+      functionsOf('cadence-substitute-dominants'),
+      8
+    );
+    expect(substitutes).toHaveLength(6);
+    expect(substitutes.every((f) => f.startsWith('subV7/'))).toBe(true);
+
+    expect(getFocusFunctions(['Ij7', 'IIm7', 'V7', 'V7/V'], 8)).toEqual([
+      'V7/V',
+    ]);
+    expect(getFocusFunctions(functionsOf('cadence-diatonic'), 8)).toEqual([]);
+  });
+
+  it('leave out chords which can never occur', () => {
+    expect(getFocusFunctions(['Ij7', 'IIm7', 'V7', 'V7/III'], 8)).toEqual([]);
+  });
+
+  it.each([8, 12])(
+    'are not left to the final dominant in %i bars',
+    (length) => {
+      const random = seededRandom(length);
+      const functions = functionsOf('cadence-substitute-dominants');
+      const focus = getFocusFunctions(functions, length);
+
+      for (let i = 0; i < 500; i++) {
+        const cadence = generateFocusedCadence(
+          functions,
+          length,
+          focus,
+          random
+        )!;
+        expect(getFocusPositions(cadence, focus)).not.toHaveLength(0);
+      }
+    }
+  );
+
+  it.each([8, 12])('occur in every cadence of %i bars', (length) => {
+    const random = seededRandom(length);
+    const functions: ChordFunction[] = [
+      ...functionsOf('cadence-diatonic'),
+      'V7/III',
+    ];
+
+    for (let i = 0; i < 500; i++) {
+      const cadence = generateFocusedCadence(
+        functions,
+        length,
+        ['V7/III'],
+        random
+      )!;
+      expectInvariants(cadence, functions, length);
+      expect(cadence).toContain('V7/III');
+    }
   });
 });

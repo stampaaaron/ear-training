@@ -95,6 +95,61 @@ export function generateCadence(
   return null;
 }
 
+/**
+ * What a set is really about: the chords of its most advanced group which can
+ * occur at all. A purely diatonic set has none.
+ */
+export function getFocusFunctions(
+  functions: readonly ChordFunction[],
+  length: number
+): ChordFunction[] {
+  const unusable = getUnusableFunctions(functions, length);
+  const usable = functions.filter((f) => !unusable.includes(f));
+
+  const substitutes = usable.filter((f) => f.startsWith('subV7/'));
+  return substitutes.length
+    ? substitutes
+    : usable.filter((f) => f.startsWith('V7/'));
+}
+
+/**
+ * Where the focus chords of a cadence are. The dominant before the final tonic
+ * does not count, or the chord to find would often be in the same place.
+ */
+export const getFocusPositions = (
+  cadence: readonly ChordFunction[],
+  focus: readonly ChordFunction[]
+) =>
+  cadence.flatMap((f, i) =>
+    i < cadence.length - 2 && focus.includes(f) ? [i] : []
+  );
+
+// Rare chords need several tries. The limit only guards against endless loops.
+const MAX_ATTEMPTS = 500;
+
+/**
+ * Like `generateCadence`, but with at least one of the `focus` chords before the
+ * final dominant.
+ * The weights stay as they are: cadences without any are simply discarded.
+ */
+export function generateFocusedCadence(
+  functions: readonly ChordFunction[],
+  length: number,
+  focus: readonly ChordFunction[],
+  random: Random = Math.random
+): ChordFunction[] | null {
+  let cadence = generateCadence(functions, length, random);
+
+  for (let attempt = 1; attempt < MAX_ATTEMPTS; attempt++) {
+    if (!cadence || !focus.length || getFocusPositions(cadence, focus).length) {
+      break;
+    }
+    cadence = generateCadence(functions, length, random);
+  }
+
+  return cadence;
+}
+
 /** Functions of the set which can never occur in a cadence of this length. */
 export function getUnusableFunctions(
   functions: readonly ChordFunction[],
