@@ -11,7 +11,7 @@ import {
   IconVolume,
   IconX,
 } from '@tabler/icons-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createSearchParams, useNavigate, useSearchParams } from 'react-router';
 import { MusicText } from '../../components/MusicText';
 import { OptionsGrid } from '../../components/OptionsGrid';
@@ -41,6 +41,8 @@ import { defaultSettings, useSettings } from '../../store/settings';
 import { useAudio } from '../AudioProvider';
 import quizClasses from '../quiz/Quiz.module.css';
 import classes from './Cadence.module.css';
+import { CadenceVoicing } from '../../model/voiceLeading';
+import { usePlaybackStore } from '../../store/playback';
 import { Playhead } from './Playhead';
 
 const verdictColors: Record<Verdict, string> = {
@@ -119,25 +121,66 @@ export function Cadence() {
   const activeAnswer = cadence?.answers[cadence.activeGap];
   const activeVerdict = cadence?.verdicts[cadence.activeGap];
 
+  const playing = usePlaybackStore((s) => !!s.cadence);
+  // Excerpts are only offered once the whole cadence has been heard. Kept
+  // here, because playing an excerpt replaces the last heard chords.
+  const heardAll = usePlaybackStore(
+    (s) => !!cadence && s.heard === cadence.voicings
+  );
+  const [heardVoicings, setHeardVoicings] = useState<CadenceVoicing[]>();
+  if (heardAll && heardVoicings !== cadence?.voicings) {
+    setHeardVoicings(cadence?.voicings);
+  }
+  const heardOnce = !!cadence && heardVoicings === cadence.voicings;
+
+  // A given or finished bar picked to listen to. It is remembered per cadence,
+  // so it does not carry over to the next one. Without one, the active gap is
+  // what is selected.
+  const [picked, setPicked] = useState<{
+    voicings: CadenceVoicing[];
+    bar: number;
+  }>();
+  const pickedBar =
+    cadence && picked?.voicings === cadence.voicings ? picked.bar : undefined;
+  const selectedBar = pickedBar ?? (complete ? undefined : cadence?.activeGap);
+
+  // Once heard, the replay button follows the selected bar: three bars around
+  // it, the last three for the final bar, everything from the first one.
+  const excerptStart =
+    cadence && heardOnce && selectedBar
+      ? Math.min(selectedBar - 1, cadence.chords.length - 3)
+      : undefined;
+
+  const replay = () => {
+    if (!cadence) return;
+    if (excerptStart === undefined) playCadence(cadence.voicings);
+    else
+      playCadence(
+        cadence.voicings.slice(excerptStart, excerptStart + 3),
+        excerptStart
+      );
+  };
+
+  const replayLabel =
+    excerptStart !== undefined
+      ? `Bars ${excerptStart + 1}–${excerptStart + 3}`
+      : 'Replay';
+
   const playbackControls = (
     <Button.Group w="100%">
       <Button
         flex={1}
         variant="outline"
-        leftSection={<IconRepeat size={16} />}
+        leftSection={
+          playing ? <IconPlayerStop size={16} /> : <IconRepeat size={16} />
+        }
         disabled={!cadence || !loaded}
-        onClick={() => cadence && playCadence(cadence.voicings)}
+        onClick={() => {
+          if (playing) stopAll();
+          else replay();
+        }}
       >
-        Replay
-      </Button>
-      <Button
-        flex={1}
-        variant="outline"
-        leftSection={<IconPlayerStop size={16} />}
-        disabled={!cadence}
-        onClick={stopAll}
-      >
-        Stop
+        {playing ? 'Stop' : replayLabel}
       </Button>
       <Button
         flex={1}
@@ -204,9 +247,10 @@ export function Cadence() {
                 const verdict = cadence.verdicts[index];
                 const editable = isGap && !isLocked(cadence, index);
                 const active = editable && cadence.activeGap === index;
+                const selected = selectedBar === index;
                 const color = verdict
                   ? verdictColors[verdict]
-                  : active || answer
+                  : selected || active || answer
                     ? 'blue'
                     : undefined;
 
@@ -219,17 +263,27 @@ export function Cadence() {
                     padding="xs"
                     ta="center"
                     aria-label={`Bar ${index + 1}${editable ? ', open' : ''}`}
-                    aria-pressed={active}
-                    disabled={!editable}
-                    onClick={() => selectGap(index)}
+                    aria-pressed={selected}
+                    disabled={!editable && !heardOnce}
+                    onClick={() => {
+                      if (editable) {
+                        setPicked(undefined);
+                        selectGap(index);
+                      } else {
+                        setPicked({
+                          voicings: cadence.voicings,
+                          bar: index,
+                        });
+                      }
+                    }}
                     bg={verdict ? `${color}.0` : isGap ? 'white' : 'gray.1'}
                     style={{
-                      cursor: editable ? 'pointer' : 'default',
+                      cursor: editable || heardOnce ? 'pointer' : 'default',
                       borderColor: color
                         ? `var(--mantine-color-${color}-6)`
                         : undefined,
                       borderStyle: editable && !answer ? 'dashed' : 'solid',
-                      borderWidth: active ? 2 : 1,
+                      borderWidth: selected ? 2 : 1,
                     }}
                   >
                     <Text c={isGap && !answer ? 'dimmed' : undefined}>
@@ -277,7 +331,10 @@ export function Cadence() {
                       size="compact-sm"
                       variant="subtle"
                       disabled={activeLocked}
-                      onClick={revealActiveGap}
+                      onClick={() => {
+                        setPicked(undefined);
+                        revealActiveGap();
+                      }}
                     >
                       Reveal bar
                     </Button>
@@ -285,7 +342,10 @@ export function Cadence() {
                       <Button
                         size="compact-sm"
                         variant="subtle"
-                        onClick={reveal}
+                        onClick={() => {
+                          setPicked(undefined);
+                          reveal();
+                        }}
                       >
                         Show solution
                       </Button>
@@ -293,7 +353,10 @@ export function Cadence() {
                     <Button
                       size="compact-sm"
                       disabled={!canCheck(cadence)}
-                      onClick={check}
+                      onClick={() => {
+                        setPicked(undefined);
+                        check();
+                      }}
                     >
                       Check answers
                     </Button>
@@ -321,7 +384,10 @@ export function Cadence() {
               ? 'red'
               : undefined
           }
-          onSelect={(option) => answerGap(option.name)}
+          onSelect={(option) => {
+            setPicked(undefined);
+            answerGap(option.name);
+          }}
         />
       )}
     </Shell>

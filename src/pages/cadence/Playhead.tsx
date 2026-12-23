@@ -31,7 +31,9 @@ export function Playhead() {
       const elapsed = Tone.getContext().currentTime - playback.startTime;
       const position = elapsed / playback.barDuration;
       const bar = Math.floor(position);
-      const card = grid.children[bar] as HTMLElement | undefined;
+      const card = grid.children[playback.firstBar + bar] as
+        | HTMLElement
+        | undefined;
 
       if (bar < playback.bars && card) {
         // Includes half of the gap on both sides, to move on without a jump.

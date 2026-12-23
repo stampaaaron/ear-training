@@ -131,8 +131,12 @@ zurück und wählt neu.
   geprüft werden. Die Lösung wird nur auf Wunsch gezeigt.
 - Ein einzelner Takt kann aufgedeckt werden. Er wird orange, ist fix und zählt
   nicht als richtig, der Rest bleibt lösbar.
-- Für jede Lücke wählt man eine Funktion aus dem Set. Auch die Tonika muss
-  genau bestimmt werden: `I6` und `Ij7` sind verschiedene Antworten.
+- Sobald die Kadenz einmal ganz gehört wurde, ist jeder Takt anwählbar, auch
+  vorgegebene und gelöste, und der Replay-Knopf richtet sich danach. Er spielt
+  drei Takte (den davor, den gewählten, den danach), damit die Bewegung hörbar
+  bleibt, beim letzten Takt die letzten drei und beim ersten alles von vorne.
+  Einzelne Takte lassen sich nicht abspielen. Antworten gehen immer in die
+  aktive Lücke.
 
 ## Wiedergabe
 

@@ -117,7 +117,11 @@ export const usePlayer = ({
     Tone.getTransport().start();
   };
 
-  const playCadence = async (cadence: CadenceVoicing[]) => {
+  const playCadence = async (
+    cadence: CadenceVoicing[],
+    // Where the chords sit in the full cadence, if this is only an excerpt.
+    firstBar = 0
+  ) => {
     await resetAudioIfNeeded();
     await Tone.start();
     await Tone.loaded();
@@ -144,10 +148,15 @@ export const usePlayer = ({
       }, offset);
     });
 
+    // Stopping cancels this, so it only runs when everything was heard.
+    Tone.getTransport().schedule(() => {
+      usePlaybackStore.setState({ cadence: null, heard: cadence });
+    }, offset);
+
     const startTime = Tone.now();
     Tone.getTransport().start(startTime);
     usePlaybackStore.setState({
-      cadence: { startTime, barDuration, bars: cadence.length },
+      cadence: { startTime, barDuration, bars: cadence.length, firstBar },
     });
   };
 

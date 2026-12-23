@@ -1,14 +1,24 @@
 import { create } from 'zustand';
+import { CadenceVoicing } from '../model/voiceLeading';
 
 type CadencePlayback = {
   /** Audio context time at which the first bar sounds. */
   startTime: number;
   barDuration: number;
   bars: number;
+  /** Bar at which playback starts, if only an excerpt is played. */
+  firstBar: number;
 };
 
 // Outside of the components, as playback may start before the page showing it
 // mounts.
-export const usePlaybackStore = create<{ cadence: CadencePlayback | null }>(
-  () => ({ cadence: null })
-);
+type PlaybackState = {
+  cadence: CadencePlayback | null;
+  /** The chords which were last played through to their end. */
+  heard: CadenceVoicing[] | null;
+};
+
+export const usePlaybackStore = create<PlaybackState>()(() => ({
+  cadence: null,
+  heard: null,
+}));
