@@ -8,7 +8,7 @@ import {
 } from 'react';
 import * as Tone from 'tone';
 
-const PIANO_URLS = { A3: 'A3.wav', A4: 'A4.wav', A5: 'A5.wav' };
+const PIANO_URLS = { A2: 'A2.wav', A3: 'A3.wav', A4: 'A4.wav', A5: 'A5.wav' };
 
 const AudioContextReact = createContext<{
   getPiano: () => Tone.Sampler | undefined;

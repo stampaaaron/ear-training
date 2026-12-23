@@ -13,6 +13,14 @@ Pick a mode, build your own practice sets with the options you want to drill,
 and go. Everything runs client-side — no account, no server, no data leaving
 your browser.
 
+## Piano samples
+
+The piano sounds in `public/` (`A2.wav` to `A5.wav`) are taken from the
+[Salamander Grand Piano](https://github.com/sfzinstruments/SalamanderGrandPiano)
+by Alexander Holm, licensed under
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Only the loudest
+velocity layer (v16) is used, converted to 16-bit / 44.1 kHz WAV.
+
 ## Tech stack
 
 - [React](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/), built with [Vite](https://vite.dev/)

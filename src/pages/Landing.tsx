@@ -170,6 +170,28 @@ export function Landing() {
           </Anchor>{' '}
           or <Anchor href="mailto:aaron@stampa.ch" size="sm">send an email</Anchor>.
         </Text>
+
+        <Text size="xs" c="dimmed" ta="center">
+          Piano samples:{' '}
+          <Anchor
+            href="https://github.com/sfzinstruments/SalamanderGrandPiano"
+            target="_blank"
+            rel="noopener noreferrer"
+            size="xs"
+          >
+            Salamander Grand Piano
+          </Anchor>{' '}
+          by Alexander Holm,{' '}
+          <Anchor
+            href="https://creativecommons.org/licenses/by/3.0/"
+            target="_blank"
+            rel="noopener noreferrer"
+            size="xs"
+          >
+            CC BY 3.0
+          </Anchor>
+          .
+        </Text>
       </Stack>
     </Card>
   );
