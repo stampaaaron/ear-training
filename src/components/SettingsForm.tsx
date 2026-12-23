@@ -17,6 +17,7 @@ import { IconX, IconPlus, IconGripVertical } from '@tabler/icons-react';
 import { Frequency } from 'tone';
 import { playbackModeTranslationMap, PlaybackMode } from '../player';
 import { arrayRange } from '../utils';
+import { MAX_PREFILL } from '../helper/gaps';
 
 type SettingsForm = Settings;
 
@@ -42,6 +43,26 @@ function CadenceSettingsForm<F extends { settings?: SettingsForm }>({
           ]}
           value={String(form.getValues().settings?.cadenceBars)}
           onChange={(value) => bars.onChange(Number(value))}
+        />
+      </Stack>
+      <Stack gap="xs" mb="md">
+        <Text>
+          Prefilled chords:{' '}
+          {Math.round((form.getValues().settings?.cadencePrefill ?? 0) * 100)}%
+        </Text>
+        <Text size="sm" c="dimmed">
+          The first and last chord are always given.
+        </Text>
+        <Slider
+          {...form.getInputProps('settings.cadencePrefill')}
+          label={(value) => `${Math.round(value * 100)}%`}
+          min={0}
+          max={MAX_PREFILL}
+          step={0.1}
+          marks={[0, 0.3, 0.5, MAX_PREFILL].map((value) => ({
+            label: `${value * 100}%`,
+            value,
+          }))}
         />
       </Stack>
       <Stack gap="xs" mb="md">

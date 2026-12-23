@@ -1,23 +1,51 @@
-import { Alert, Button, Card, Stack } from '@mantine/core';
+import { Alert, Button, Card, Group, Stack, Switch, Text } from '@mantine/core';
+import { useIntersection, useMediaQuery } from '@mantine/hooks';
 import {
+  IconCheck,
   IconChevronRight,
+  IconInfoCircle,
+  IconPlayerPause,
+  IconPlayerPlay,
   IconPlayerStop,
   IconRepeat,
+  IconVolume,
   IconX,
 } from '@tabler/icons-react';
+import { useEffect, useRef } from 'react';
 import { createSearchParams, useNavigate, useSearchParams } from 'react-router';
 import { MusicText } from '../../components/MusicText';
+import { OptionsGrid } from '../../components/OptionsGrid';
 import { Shell } from '../../layout/Shell';
+import {
+  canCheck,
+  isAllCorrect,
+  isComplete,
+  isLocked,
+  Verdict,
+} from '../../helper/answers';
+import { chordFunctions } from '../../model/cadence';
+import { QuizMode, QuizOption } from '../../model/quiz';
 import { usePlayer } from '../../player';
 import {
+  answerGap,
+  check,
+  reveal,
+  selectGap,
   toFunctions,
   useCadenceStore,
   useNextCadence,
 } from '../../store/cadence';
 import { useSet } from '../../store/sets';
-import { useSettings } from '../../store/settings';
+import { defaultSettings, useSettings } from '../../store/settings';
 import { useAudio } from '../AudioProvider';
+import quizClasses from '../quiz/Quiz.module.css';
 import classes from './Cadence.module.css';
+
+const verdictColors: Record<Verdict, string> = {
+  correct: 'green',
+  wrong: 'red',
+  revealed: 'orange',
+};
 
 export function Cadence() {
   const [searchParams] = useSearchParams();
@@ -25,7 +53,8 @@ export function Cadence() {
   const { set, mode } = useSet(searchParams.get('quizSet') ?? '');
 
   const globalSettings = useSettings();
-  const settings = set?.settings ?? globalSettings;
+  const settings = { ...defaultSettings, ...(set?.settings ?? globalSettings) };
+  const autoPlayNext = useSettings((s) => s.autoPlayNext);
 
   const { playCadence, stopAll } = usePlayer(settings);
   const { loaded, loadError } = useAudio();
@@ -33,6 +62,21 @@ export function Cadence() {
   const stored = useCadenceStore((s) => s.current);
   const cadence = stored?.setKey === set?.key ? stored : undefined;
   const nextCadence = useNextCadence();
+
+  const complete = !!cadence && isComplete(cadence);
+  // Revealed answers are worth a look, so only a solved one moves on by itself.
+  const solved = !!cadence && isAllCorrect(cadence);
+  const wrongCount =
+    cadence?.gaps.filter((gap) => cadence.verdicts[gap] === 'wrong').length ??
+    0;
+
+  const { ref: stickySentinelRef, entry } = useIntersection({
+    rootMargin: '-64px 0px 0px 0px',
+  });
+  const isStuck = !!entry && !entry.isIntersecting;
+  const isMobile = useMediaQuery('(max-width: 800px)', false, {
+    getInitialValueInEffect: false,
+  });
 
   const backUrl = {
     pathname: '/sets',
@@ -45,61 +89,214 @@ export function Cadence() {
     if (next) playCadence(next.voicings);
   };
 
+  const nextRef = useRef(handleNext);
+  useEffect(() => {
+    nextRef.current = handleNext;
+  });
+
+  useEffect(() => {
+    if (!solved || !autoPlayNext) return;
+    const timeout = setTimeout(() => nextRef.current(), 2500);
+    return () => clearTimeout(timeout);
+  }, [solved, autoPlayNext]);
+
+  // Same button objects as in the set, in the order of the vocabulary.
+  const options = [...((set?.options ?? []) as QuizOption[])].sort(
+    (a, b) =>
+      chordFunctions.indexOf(toFunctions([a])[0]) -
+      chordFunctions.indexOf(toFunctions([b])[0])
+  );
+  const activeAnswer = cadence?.answers[cadence.activeGap];
+  const activeVerdict = cadence?.verdicts[cadence.activeGap];
+
+  const playbackControls = (
+    <Button.Group w="100%">
+      <Button
+        flex={1}
+        variant="outline"
+        leftSection={<IconRepeat size={16} />}
+        disabled={!cadence || !loaded}
+        onClick={() => cadence && playCadence(cadence.voicings)}
+      >
+        Replay
+      </Button>
+      <Button
+        flex={1}
+        variant="outline"
+        leftSection={<IconPlayerStop size={16} />}
+        disabled={!cadence}
+        onClick={stopAll}
+      >
+        Stop
+      </Button>
+      <Button
+        flex={1}
+        variant="outline"
+        rightSection={<IconChevronRight size={16} />}
+        disabled={!cadence || !loaded || (solved && autoPlayNext)}
+        onClick={handleNext}
+      >
+        {complete && !(solved && autoPlayNext) ? 'Next' : 'Skip'}
+      </Button>
+    </Button.Group>
+  );
+
   return (
     <Shell
       title={set?.label}
+      noContentGap
       backUrl={backUrl}
       onBack={() => {
         stopAll();
         navigate(backUrl);
       }}
+      rightSection={
+        <Switch
+          labelPosition="left"
+          onLabel={<IconPlayerPlay size={12} />}
+          offLabel={<IconPlayerPause size={12} />}
+          checked={autoPlayNext}
+          onChange={({ target: { checked } }) =>
+            useSettings.setState({ autoPlayNext: checked })
+          }
+          label="Autoplay next"
+        />
+      }
+      footer={isMobile ? playbackControls : undefined}
     >
-      <Stack>
+      <div ref={stickySentinelRef} className={quizClasses.sentinel} />
+      <Stack
+        bg="white"
+        p="lg"
+        className={quizClasses.stickyBar}
+        data-stuck={isStuck || undefined}
+      >
         {loadError && (
           <Alert color="red" title="Sound failed to load" icon={<IconX />}>
             {loadError.message}
           </Alert>
         )}
-
-        <Button.Group w="100%">
-          <Button
-            flex={1}
-            variant="outline"
-            leftSection={<IconRepeat size={16} />}
-            disabled={!cadence || !loaded}
-            onClick={() => cadence && playCadence(cadence.voicings)}
-          >
-            Replay
+        {!loaded && !loadError && (
+          <Alert color="blue" title="Loading sounds…" icon={<IconVolume />} />
+        )}
+        {!cadence && (
+          <Button disabled={!set || !loaded} onClick={handleNext}>
+            Start
           </Button>
-          <Button
-            flex={1}
-            variant="outline"
-            leftSection={<IconPlayerStop size={16} />}
-            onClick={stopAll}
-          >
-            Stop
-          </Button>
-          <Button
-            flex={1}
-            variant="outline"
-            rightSection={<IconChevronRight size={16} />}
-            disabled={!set || !loaded}
-            onClick={handleNext}
-          >
-            {cadence ? 'Next' : 'Start'}
-          </Button>
-        </Button.Group>
+        )}
 
         {cadence && (
-          <div className={classes.cadenceContainer}>
-            {cadence.chords.map((chord, index) => (
-              <Card key={index} withBorder padding="xs" ta="center">
-                <MusicText>{chord}</MusicText>
-              </Card>
-            ))}
-          </div>
+          <>
+            <div className={classes.cadenceContainer}>
+              {cadence.chords.map((chord, index) => {
+                const isGap = cadence.gaps.includes(index);
+                const answer = cadence.answers[index];
+                const verdict = cadence.verdicts[index];
+                const editable = isGap && !isLocked(cadence, index);
+                const active = editable && cadence.activeGap === index;
+                const color = verdict
+                  ? verdictColors[verdict]
+                  : active || answer
+                    ? 'blue'
+                    : undefined;
+
+                return (
+                  <Card
+                    key={index}
+                    component="button"
+                    type="button"
+                    withBorder
+                    padding="xs"
+                    ta="center"
+                    aria-label={`Bar ${index + 1}${editable ? ', open' : ''}`}
+                    aria-pressed={active}
+                    disabled={!editable}
+                    onClick={() => selectGap(index)}
+                    bg={verdict ? `${color}.0` : isGap ? 'white' : 'gray.1'}
+                    style={{
+                      cursor: editable ? 'pointer' : 'default',
+                      borderColor: color
+                        ? `var(--mantine-color-${color}-6)`
+                        : undefined,
+                      borderStyle: editable && !answer ? 'dashed' : 'solid',
+                      borderWidth: active ? 2 : 1,
+                    }}
+                  >
+                    <Text c={isGap && !answer ? 'dimmed' : undefined}>
+                      {!isGap ? (
+                        <MusicText>{chord}</MusicText>
+                      ) : answer ? (
+                        <MusicText>{answer}</MusicText>
+                      ) : (
+                        '?'
+                      )}
+                    </Text>
+                  </Card>
+                );
+              })}
+            </div>
+
+            {complete ? (
+              <Alert
+                color={solved ? 'green' : 'orange'}
+                title={solved ? 'All correct' : 'Solution'}
+                icon={solved ? <IconCheck /> : <IconInfoCircle />}
+              />
+            ) : (
+              <Alert
+                color={wrongCount ? 'red' : 'blue'}
+                icon={wrongCount ? <IconX /> : <IconVolume />}
+              >
+                <Group justify="space-between" gap="xs">
+                  <Text size="sm">
+                    {wrongCount
+                      ? `${cadence.gaps.length - wrongCount} of ${cadence.gaps.length} correct`
+                      : `Choose the chord for bar ${cadence.activeGap + 1}`}
+                  </Text>
+                  <Group gap="xs">
+                    {wrongCount > 0 && (
+                      <Button
+                        size="compact-sm"
+                        variant="subtle"
+                        onClick={reveal}
+                      >
+                        Show solution
+                      </Button>
+                    )}
+                    <Button
+                      size="compact-sm"
+                      disabled={!canCheck(cadence)}
+                      onClick={check}
+                    >
+                      Check answers
+                    </Button>
+                  </Group>
+                </Group>
+              </Alert>
+            )}
+          </>
         )}
+        {!isMobile && playbackControls}
       </Stack>
+
+      {cadence && (
+        <OptionsGrid
+          quizMode={QuizMode.cadences}
+          availableOptions={options as QuizOption<QuizMode.cadences>[]}
+          value={
+            options.filter(
+              (o) => o.name === activeAnswer
+            ) as QuizOption<QuizMode.cadences>[]
+          }
+          isDisabled={() => complete}
+          resolveColor={(option) =>
+            activeVerdict === 'wrong' && option.name === activeAnswer
+              ? 'red'
+              : undefined
+          }
+          onSelect={(option) => answerGap(option.name)}
+        />
+      )}
     </Shell>
   );
 }

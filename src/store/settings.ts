@@ -13,6 +13,7 @@ export const defaultSettings = {
   cadenceBars: 8,
   cadenceTempo: 100, // BPM, one chord per bar of 4 beats
   cadenceBassVolume: 0.6,
+  cadencePrefill: 0.5, // share of the inner chords which is given
   alternativeVoicings: false,
   voicings: alternativeVoicings,
 };

@@ -21,7 +21,7 @@ const modeDescriptions: Record<QuizMode, string> = {
   [QuizMode.intervals]: 'From unison up through compound intervals.',
   [QuizMode.chords]: 'Seventh chords, tensions and alternate voicings.',
   [QuizMode.scales]: 'Pentatonic, major-mode, minor, dominant and symmetric.',
-  [QuizMode.cadences]: 'Jazz chord progressions in major (preview).',
+  [QuizMode.cadences]: 'Fill in the missing chords of jazz cadences in major.',
 };
 
 export function Modes() {

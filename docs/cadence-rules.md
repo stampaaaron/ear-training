@@ -2,8 +2,7 @@
 
 Regeln für das Erzeugen von Jazz-Kadenzen und für die Lücken-Übung dazu.
 
-Status: Generator, Wiedergabe und Sets sind umgesetzt, die Lücken-Übung noch
-nicht.
+Status: Die erste Version ist umgesetzt.
 
 ## Umfang der ersten Version
 
@@ -125,6 +124,11 @@ zurück und wählt neu.
   | 8 | 6 | 2 |
 
 - Welche Positionen vorausgefüllt sind, ist zufällig.
+- Der Anteil ist pro Set einstellbar, Standard 50 %.
+- Die Lücken können in beliebiger Reihenfolge gefüllt und geändert werden.
+  Geprüft wird erst auf Knopfdruck, wenn alle gefüllt sind.
+- Richtige Antworten sind danach fix, falsche können korrigiert und erneut
+  geprüft werden. Die Lösung wird nur auf Wunsch gezeigt.
 - Für jede Lücke wählt man eine Funktion aus dem Set. Auch die Tonika muss
   genau bestimmt werden: `I6` und `Ij7` sind verschiedene Antworten.
 
