@@ -283,7 +283,11 @@ export function Cadence() {
                         ? `var(--mantine-color-${color}-6)`
                         : undefined,
                       borderStyle: editable && !answer ? 'dashed' : 'solid',
-                      borderWidth: selected ? 2 : 1,
+                      // Drawn outside of the layout: a wider border would move
+                      // everything below on selection.
+                      outline: selected
+                        ? `1px solid var(--mantine-color-${color ?? 'blue'}-6)`
+                        : undefined,
                     }}
                   >
                     <Text c={isGap && !answer ? 'dimmed' : undefined}>
